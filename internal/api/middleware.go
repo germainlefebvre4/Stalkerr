@@ -18,6 +18,14 @@ func requestIDMiddleware() gin.HandlerFunc {
 	}
 }
 
+// noStoreMiddleware prevents intermediaries and browsers from caching API responses.
+func noStoreMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		c.Next()
+	}
+}
+
 // errorHandlerMiddleware handles panics and errors
 func errorHandlerMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {

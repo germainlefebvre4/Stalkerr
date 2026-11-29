@@ -1,3 +1,4 @@
+import { apiFetch } from './authSession';
 import {
   PaginatedResponse,
   PlaylistItem,
@@ -57,19 +58,19 @@ async function throwApiError(res: Response): Promise<never> {
 
 export const api = {
   async getHealth(): Promise<{ status: string }> {
-    const res = await fetch('/health');
+    const res = await apiFetch('/health');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getStats(): Promise<StatsResponse> {
-    const res = await fetch('/api/v1/stats');
+    const res = await apiFetch('/api/v1/stats');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getConfigPaths(): Promise<ConfigPaths> {
-    const res = await fetch('/api/v1/config/paths');
+    const res = await apiFetch('/api/v1/config/paths');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -107,7 +108,7 @@ export const api = {
     if (order) {
       url += `&order=${encodeURIComponent(order)}`;
     }
-    const res = await fetch(url);
+    const res = await apiFetch(url);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -137,7 +138,7 @@ export const api = {
     if (tmdbEnriched && tmdbEnriched !== 'all') {
       url += `&tmdb_enriched=${tmdbEnriched}`;
     }
-    const res = await fetch(url);
+    const res = await apiFetch(url);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -165,7 +166,7 @@ export const api = {
     if (group.latest_processing_log_id != null) {
       url += `&processing_log_id=${group.latest_processing_log_id}`;
     }
-    const res = await fetch(url);
+    const res = await apiFetch(url);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -176,13 +177,13 @@ export const api = {
     limit: number = 10
   ): Promise<PaginatedResponse<PlaylistItem>> {
     const url = `/api/v1/items?processing_log_id=${processingLogId}&limit=${limit}&offset=${(page - 1) * limit}`;
-    const res = await fetch(url);
+    const res = await apiFetch(url);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getLogs(limit: number = 20): Promise<PaginatedResponse<ProcessingLog>> {
-    const res = await fetch(`/api/v1/processing-logs?limit=${limit}`);
+    const res = await apiFetch(`/api/v1/processing-logs?limit=${limit}`);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -200,19 +201,19 @@ export const api = {
     if (type) url += `&type=${type}`;
     if (problem) url += `&problem=${problem}`;
     if (search) url += `&search=${encodeURIComponent(search)}`;
-    const res = await fetch(url);
+    const res = await apiFetch(url);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getFilters(): Promise<{ filters: FilterConfig[] }> {
-    const res = await fetch('/api/v1/filters');
+    const res = await apiFetch('/api/v1/filters');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getFilterOrigin(): Promise<{ origin: FilterOriginEntry[] }> {
-    const res = await fetch('/api/v1/filters/origin');
+    const res = await apiFetch('/api/v1/filters/origin');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -222,13 +223,13 @@ export const api = {
       ? `/api/v1/movies/${id}/reset`
       : `/api/v1/tvshows/${id}/reset`;
 
-    const res = await fetch(endpoint, { method: 'POST' });
+    const res = await apiFetch(endpoint, { method: 'POST' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async searchTMDB(query: string, type: 'movie' | 'tvshow', year?: string): Promise<TMDBSearchResult[]> {
-    const res = await fetch(`/api/v1/tmdb/search?query=${encodeURIComponent(query)}&type=${type}&year=${year || ''}`);
+    const res = await apiFetch(`/api/v1/tmdb/search?query=${encodeURIComponent(query)}&type=${type}&year=${year || ''}`);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -237,7 +238,7 @@ export const api = {
     id: number,
     payload: { tmdb_id: number; type: 'movie' | 'tvshow'; season: number | null; episode: number | null }
   ): Promise<unknown> {
-    const res = await fetch(`/api/v1/items/${id}/override`, {
+    const res = await apiFetch(`/api/v1/items/${id}/override`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -253,7 +254,7 @@ export const api = {
       ? `/api/v1/movies/${id}/move`
       : `/api/v1/tvshows/${id}/move`;
 
-    const res = await fetch(endpoint, {
+    const res = await apiFetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ destination_parent_dir: destDir }),
@@ -266,7 +267,7 @@ export const api = {
     id: number,
     payload: { new_name: string; destination_parent_dir?: string }
   ): Promise<RenameDownloadResponse> {
-    const res = await fetch(`/api/v1/downloads/${id}/rename`, {
+    const res = await apiFetch(`/api/v1/downloads/${id}/rename`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -276,31 +277,31 @@ export const api = {
   },
 
   async resyncDownloadPath(id: number): Promise<ResyncPathResponse> {
-    const res = await fetch(`/api/v1/downloads/${id}/resync-path`, { method: 'POST' });
+    const res = await apiFetch(`/api/v1/downloads/${id}/resync-path`, { method: 'POST' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async cancelDownload(id: number): Promise<CancelDownloadResponse> {
-    const res = await fetch(`/api/v1/downloads/${id}/cancel`, { method: 'POST' });
+    const res = await apiFetch(`/api/v1/downloads/${id}/cancel`, { method: 'POST' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async resolveDuplicateDownload(id: number): Promise<ResolveDuplicateResponse> {
-    const res = await fetch(`/api/v1/downloads/${id}/resolve-duplicate`, { method: 'POST' });
+    const res = await apiFetch(`/api/v1/downloads/${id}/resolve-duplicate`, { method: 'POST' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getDuplicateCandidates(id: number): Promise<DuplicateCandidatesResponse> {
-    const res = await fetch(`/api/v1/downloads/${id}/duplicate-candidates`);
+    const res = await apiFetch(`/api/v1/downloads/${id}/duplicate-candidates`);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async keepDuplicateDownload(id: number): Promise<KeepDuplicateResponse> {
-    const res = await fetch(`/api/v1/downloads/${id}/keep-duplicate`, { method: 'POST' });
+    const res = await apiFetch(`/api/v1/downloads/${id}/keep-duplicate`, { method: 'POST' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -311,7 +312,7 @@ export const api = {
     include_patterns?: string;
     exclude_patterns?: string;
   }): Promise<unknown> {
-    const res = await fetch('/api/v1/filters', {
+    const res = await apiFetch('/api/v1/filters', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -321,13 +322,13 @@ export const api = {
   },
 
   async deleteFilter(id: number): Promise<unknown> {
-    const res = await fetch(`/api/v1/filters/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/v1/filters/${id}`, { method: 'DELETE' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async dryRunFilter(payload: FilterDryRunRequest): Promise<FilterDryRunSummaryResponse | FilterDryRunCombinedSummaryResponse | FilterDryRunSearchResponse> {
-    const res = await fetch('/api/v1/filters/dryrun', {
+    const res = await apiFetch('/api/v1/filters/dryrun', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -337,7 +338,7 @@ export const api = {
   },
 
   async forceDownload(id: number): Promise<{ status: string; processed_line_id: number }> {
-    const res = await fetch(`/api/v1/items/${id}/force-download`, { method: 'POST' });
+    const res = await apiFetch(`/api/v1/items/${id}/force-download`, { method: 'POST' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -360,7 +361,7 @@ export const api = {
         url += `&file=${value}`;
       }
     }
-    const res = await fetch(url);
+    const res = await apiFetch(url);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
@@ -386,43 +387,43 @@ export const api = {
         url += `&file=${value}`;
       }
     }
-    const res = await fetch(url);
+    const res = await apiFetch(url);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getRadarrSonarrStats(): Promise<RadarrSonarrStats> {
-    const res = await fetch('/api/v1/radarr-sonarr/stats');
+    const res = await apiFetch('/api/v1/radarr-sonarr/stats');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getRadarrMovieMatches(radarrId: number): Promise<RadarrMovieMatchesResponse> {
-    const res = await fetch(`/api/v1/radarr/movies/${radarrId}/matches`);
+    const res = await apiFetch(`/api/v1/radarr/movies/${radarrId}/matches`);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getSonarrSeriesEpisodes(sonarrId: number): Promise<SonarrSeriesEpisodesResponse> {
-    const res = await fetch(`/api/v1/sonarr/series/${sonarrId}/episodes`);
+    const res = await apiFetch(`/api/v1/sonarr/series/${sonarrId}/episodes`);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getItem(id: number): Promise<PlaylistItem> {
-    const res = await fetch(`/api/v1/items/${id}`);
+    const res = await apiFetch(`/api/v1/items/${id}`);
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getSystemStatus(): Promise<SystemStatusResponse> {
-    const res = await fetch('/api/v1/system/status');
+    const res = await apiFetch('/api/v1/system/status');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async testIntegration(service: IntegrationTestService, url: string, apiKey: string): Promise<IntegrationTestResult> {
-    const res = await fetch('/api/v1/settings/integrations/test', {
+    const res = await apiFetch('/api/v1/settings/integrations/test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ service, url, api_key: apiKey }),
@@ -432,13 +433,13 @@ export const api = {
   },
 
   async getSettings(): Promise<{ settings: SettingsField[] }> {
-    const res = await fetch('/api/v1/settings');
+    const res = await apiFetch('/api/v1/settings');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async setSetting(key: string, value: unknown): Promise<SettingsField> {
-    const res = await fetch(`/api/v1/settings/${encodeURIComponent(key)}`, {
+    const res = await apiFetch(`/api/v1/settings/${encodeURIComponent(key)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ value }),
@@ -448,25 +449,25 @@ export const api = {
   },
 
   async clearSetting(key: string): Promise<SettingsField> {
-    const res = await fetch(`/api/v1/settings/${encodeURIComponent(key)}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/v1/settings/${encodeURIComponent(key)}`, { method: 'DELETE' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getM3uSourcesOrigin(): Promise<{ sources: M3uSource[] }> {
-    const res = await fetch('/api/v1/m3u/sources/origin');
+    const res = await apiFetch('/api/v1/m3u/sources/origin');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getM3uSources(): Promise<{ sources: M3uSource[] }> {
-    const res = await fetch('/api/v1/m3u/sources');
+    const res = await apiFetch('/api/v1/m3u/sources');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async createM3uSource(name: string, payload: M3uSourceInput): Promise<M3uSource> {
-    const res = await fetch('/api/v1/m3u/sources', {
+    const res = await apiFetch('/api/v1/m3u/sources', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, ...payload }),
@@ -476,7 +477,7 @@ export const api = {
   },
 
   async updateM3uSource(name: string, payload: M3uSourceInput): Promise<M3uSource> {
-    const res = await fetch(`/api/v1/m3u/sources/${encodeURIComponent(name)}`, {
+    const res = await apiFetch(`/api/v1/m3u/sources/${encodeURIComponent(name)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -486,19 +487,19 @@ export const api = {
   },
 
   async deleteM3uSource(name: string): Promise<unknown> {
-    const res = await fetch(`/api/v1/m3u/sources/${encodeURIComponent(name)}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/v1/m3u/sources/${encodeURIComponent(name)}`, { method: 'DELETE' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getScheduleWindows(): Promise<{ windows: ScheduleWindow[] }> {
-    const res = await fetch('/api/v1/bandwidth-schedule/windows');
+    const res = await apiFetch('/api/v1/bandwidth-schedule/windows');
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async createScheduleWindow(payload: ScheduleWindowInput): Promise<ScheduleWindow> {
-    const res = await fetch('/api/v1/bandwidth-schedule/windows', {
+    const res = await apiFetch('/api/v1/bandwidth-schedule/windows', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -508,7 +509,7 @@ export const api = {
   },
 
   async updateScheduleWindow(id: number, payload: ScheduleWindowInput): Promise<ScheduleWindow> {
-    const res = await fetch(`/api/v1/bandwidth-schedule/windows/${id}`, {
+    const res = await apiFetch(`/api/v1/bandwidth-schedule/windows/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -518,13 +519,13 @@ export const api = {
   },
 
   async deleteScheduleWindow(id: number): Promise<unknown> {
-    const res = await fetch(`/api/v1/bandwidth-schedule/windows/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/v1/bandwidth-schedule/windows/${id}`, { method: 'DELETE' });
     if (!res.ok) return throwApiError(res);
     return res.json();
   },
 
   async getEffectivePolicy(): Promise<EffectivePolicy> {
-    const res = await fetch('/api/v1/bandwidth-schedule/effective-policy');
+    const res = await apiFetch('/api/v1/bandwidth-schedule/effective-policy');
     if (!res.ok) return throwApiError(res);
     return res.json();
   }
