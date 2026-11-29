@@ -155,6 +155,7 @@ func (s *Server) setupRoutes() {
 
 	// API v1 routes
 	v1 := s.router.Group("/api/v1")
+	v1.Use(noStoreMiddleware())
 	{
 		// TMDB proxy endpoint
 		v1.GET("/tmdb/search", s.searchTMDBProxy)
