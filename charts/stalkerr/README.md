@@ -447,6 +447,7 @@ kubectl exec deployment/stalkerr-server -n media -- env | grep API_KEY
 | `jobs.m3uDownload.schedule` | M3U download schedule | `"30 23 * * *"` (23:30 daily) |
 | `jobs.process.schedule` | Processing schedule | `"0 0 * * *"` (midnight daily) |
 | `jobs.download.schedule` | Unified Radarr+Sonarr download schedule | `"0 */2 * * *"` (every 2 hours) |
+| `jobs.<jobName>.activeDeadlineSeconds` | Hard timeout for a Job run (`m3uDownload`, `process`, `download`). Also kills pods stuck in `ContainerCreating` (e.g. NFS mount hang) so that `concurrencyPolicy: Forbid` does not block later runs. `0`/`null` disables it | `3600` |
 
 ### Storage Configuration
 

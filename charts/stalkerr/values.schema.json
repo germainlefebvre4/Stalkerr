@@ -457,6 +457,31 @@
               "type": "string",
               "pattern": "^(@(annually|yearly|monthly|weekly|daily|hourly|reboot))|(@every (\\d+(ns|us|µs|ms|s|m|h))+)|((((\\d+,)+\\d+|(\\d+([/-])\\d+)|\\d+|\\*) ?){5,7})$",
               "description": "Cron schedule expression"
+            },
+            "activeDeadlineSeconds": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "description": "Hard timeout (seconds) for a Job run, including pods stuck in ContainerCreating. 0/null disables it."
+            }
+          }
+        },
+        "process": {
+          "type": "object",
+          "properties": {
+            "activeDeadlineSeconds": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "description": "Hard timeout (seconds) for a Job run, including pods stuck in ContainerCreating. 0/null disables it."
+            }
+          }
+        },
+        "download": {
+          "type": "object",
+          "properties": {
+            "activeDeadlineSeconds": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "description": "Hard timeout (seconds) for a Job run, including pods stuck in ContainerCreating. 0/null disables it."
             }
           }
         }

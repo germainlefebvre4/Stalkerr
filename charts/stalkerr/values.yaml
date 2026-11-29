@@ -200,6 +200,9 @@ jobs:
     successfulJobsHistoryLimit: 1
     failedJobsHistoryLimit: 1
     restartPolicy: OnFailure
+    # Hard timeout for a whole Job run (also kills pods stuck in ContainerCreating,
+    # e.g. NFS mount hang). Set to 0/null to disable.
+    activeDeadlineSeconds: 3600
     resources:
       limits:
         cpu: 500m
@@ -217,6 +220,9 @@ jobs:
     successfulJobsHistoryLimit: 1
     failedJobsHistoryLimit: 1
     restartPolicy: OnFailure
+    # Hard timeout for a whole Job run (also kills pods stuck in ContainerCreating,
+    # e.g. NFS mount hang). Set to 0/null to disable.
+    activeDeadlineSeconds: 3600
     resources:
       limits:
         cpu: 1000m
@@ -235,6 +241,9 @@ jobs:
     successfulJobsHistoryLimit: 1
     failedJobsHistoryLimit: 1
     restartPolicy: OnFailure
+    # Hard timeout for a whole Job run (also kills pods stuck in ContainerCreating,
+    # e.g. NFS mount hang). Set to 0/null to disable.
+    activeDeadlineSeconds: 3600
     resources:
       limits:
         cpu: 1000m
